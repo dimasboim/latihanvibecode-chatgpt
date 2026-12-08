@@ -10,5 +10,5 @@ create or replace function public.set_updated_at() returns trigger language plpg
 drop trigger if exists products_updated_at on public.products;create trigger products_updated_at before update on public.products for each row execute function public.set_updated_at();
 alter table public.profiles enable row level security;alter table public.categories enable row level security;alter table public.products enable row level security;alter table public.transactions enable row level security;alter table public.transaction_items enable row level security;alter table public.payments enable row level security;
 -- All application data access is performed by server routes using the service-role key after validating an admin JWT. No anon policies are intentionally granted.
-revoke all on public.profiles,public.categories,public.products,public.transactions,public.transaction_items,public.payments from anon,authenticated;
+revoke all on public.profiles,public.categories,public.products,public.transactions,public.transaction_items,public.payments from anon,authenticated;\ngrant all privileges on table public.profiles,public.categories,public.products,public.transactions,public.transaction_items,public.payments to service_role;
 insert into public.categories(name) values('Umum'),('Makanan & Minuman'),('Perlengkapan') on conflict(name) do nothing;
