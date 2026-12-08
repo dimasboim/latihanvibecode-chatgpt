@@ -1,0 +1,4 @@
+import { createClient } from "@supabase/supabase-js";
+export const supabaseAdmin = createClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.SUPABASE_SERVICE_ROLE_KEY!, {auth:{autoRefreshToken:false,persistSession:false}});
+export async function requireAdmin(req: Request) { const h=req.headers.get("authorization"); if(!h?.startsWith("Bearer ")) throw new Error("Unauthorized"); const {data,error}=await supabaseAdmin.auth.getUser(h.slice(7)); if(error||!data.user) throw new Error("Unauthorized"); const {data:profile}=await supabaseAdmin.from("profiles").select("role").eq("id",data.user.id).single(); if(profile?.role!=="admin") throw new Error("Forbidden"); return data.user; }
+export function jsonError(e:unknown){const m=e instanceof Error?e.message:"Server error";return Response.json({error:m},{status:m==="Unauthorized"?401:m==="Forbidden"?403:400});}

@@ -1,0 +1,1 @@
+import {requireAdmin,supabaseAdmin,jsonError} from "@/lib/supabase";export async function GET(req:Request){try{await requireAdmin(req);const {data,error}=await supabaseAdmin.from("categories").select("*").order("name");if(error)throw error;return Response.json(data)}catch(e){return jsonError(e)}}
